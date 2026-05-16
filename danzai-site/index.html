@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蛋仔派对 · 攻略分享站</title>
+    <style>
+        /* ========== 全局主题变量 ========== */
+        :root {
+            --egg-yellow: #FFD966;
+            --egg-orange: #FF9F43;
+            --egg-pink: #FF6B81;
+            --dark: #4A3728;
+            --light: #FFF9E6;
+            --white: #FFFFFF;
+            --shadow: 0 8px 20px rgba(0,0,0,0.08);
+            --radius: 20px;
+            --tag-beginner: #4CAF50;
+            --tag-advance: #FF9800;
+            --tag-hot: #F44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FFF3D6 0%, #FFE0B2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 80px; /* 为移动端底部导航留空间 */
+        }
+
+        /* ========== 导航栏 ========== */
+        .navbar {
+            width: 100%;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 30px 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--egg-orange);
+            text-decoration: none;
+        }
+
+        .logo span {
+            background: var(--egg-yellow);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 1.4rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            font-weight: 600;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            transition: 0.3s;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--egg-yellow);
+            color: var(--dark);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 5px;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem;
+            border: 2px solid #FFD966;
+            border-radius: 30px;
+            outline: none;
+            font-size: 0.9rem;
+            width: 180px;
+            transition: 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--egg-orange);
+            box-shadow: 0 0 0 3px rgba(255,159,67,0.2);
+        }
+
+        .search-box button {
+            background: var(--egg-orange);
+            border: none;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #e88a2e;
+            transform: scale(1.05);
+        }
+        .search-box button:active {
+            transform: scale(0.96);
+        }
+
+        /* ========== 主容器 ========== */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 2rem auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            color: var(--egg-pink);
+            text-shadow: 2px 2px 0 var(--egg-yellow);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #7B5B3A;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ========== 攻略卡片网格 ========== */
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .guide-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s, opacity 0.6s, translate 0.6s;
+            display: flex;
+            flex-direction: column;
+            opacity: 0; /* 初始隐藏，用于入场动画 */
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s;
+            will-change: transform, opacity;
+        }
+
+        .guide-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .guide-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+
+        /* 卡片顶部图片区域 */
+        .card-img {
+            height: 160px;
+            background: linear-gradient(45deg, #FFD966, #FF9F43);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        /* 卡片标签 */
+        .card-tags {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: white;
+            background: var(--tag-beginner);
+            text-transform: uppercase;
+        }
+
+        .tag.advance {
+            background: var(--tag-advance);
+        }
+
+        .tag.hot {
+            background: var(--tag-hot);
+        }
+
+        /* 角标 */
+        .badge-new {
+            position: absolute;
+            top: 10px;
+            right: -30px;
+            background: #F44336;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 4px 30px;
+            transform: rotate(45deg);
+            transform-origin: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .card-content p {
+            color: #6B5B4F;
+            font-size: 0.95rem;
+            flex: 1;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--egg-orange);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #e88a2e;
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(255,159,67,0.4);
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--egg-orange);
+            color: var(--egg-orange);
+        }
+
+        .btn-outline:hover {
+            background: var(--egg-orange);
+            color: white;
+        }
+
+        /* ========== 分享区域 ========== */
+        .share-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin: 3rem 0 2rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .share-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--egg-pink);
+        }
+
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .social-btn {
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            background: var(--egg-yellow);
+            color: var(--dark);
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .social-btn:hover {
+            background: #ffb142;
+            transform: translateY(-2px);
+        }
+
+        /* ========== 页脚 ========== */
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 2rem;
+            background: var(--white);
+            border-radius: 30px 30px 0 0;
+            margin-top: auto;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.03);
+            color: #8B7355;
+        }
+
+        footer a {
+            color: var(--egg-orange);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ========== 攻略详情弹窗 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 25px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: var(--egg-pink);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e55a6e;
+            transform: scale(1.1);
+        }
+
+        .modal img {
+            max-width: 100%;
+            border-radius: 15px;
+            margin: 1rem 0;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            margin: 1rem 0;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+        }
+
+        /* ========== 移动端底部导航 ========== */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            justify-content: space-around;
+            padding: 0.5rem 0 0.8rem;
+            z-index: 150;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .mobile-bottom-nav a {
+            text-decoration: none;
+            color: #888;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .mobile-bottom-nav a.active {
+            color: var(--egg-orange);
+        }
+
+        .mobile-bottom-nav a i {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .search-box input {
+                width: 130px;
+            }
+            .mobile-bottom-nav {
+                display: flex;
+            }
+            body {
+                padding-bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="#" class="logo">
+            🥚 <span>蛋仔攻略站</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#" class="active">首页</a></li>
+            <li><a href="#">闯关攻略</a></li>
+            <li><a href="#">巅峰技巧</a></li>
+            <li><a href="#">地图工坊</a></li>
+            <li><a href="#">视频集锦</a></li>
+        </ul>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索攻略...">
+            <button id="searchBtn">搜索</button>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <div class="container">
+        <section class="hero">
+            <h1>🐣 蛋仔派对 攻略分享</h1>
+            <p>从萌新到巅峰，最全蛋仔技巧、地图解析、组队心得，和千万蛋仔一起快乐上分！</p>
+        </section>
+
+        <section>
+            <h2 style="font-size: 1.8rem; margin-bottom: 1rem; color: #4A3728;">🔥 热门攻略</h2>
+            <div class="guide-grid" id="guideGrid">
+                <!-- 卡片1 -->
+                <article class="guide-card" data-keywords="巅峰 身法 进阶 飞扑 连跳">
+                    <div class="card-img">
+                        🏆
+                        <div class="card-tags">
+                            <span class="tag advance">进阶</span>
+                            <span class="tag hot">热门</span>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>【巅峰赛】必学的5个进阶身法</h3>
+                        <p>快速落地、飞扑连跳、滚蛋加速…决赛圈秀翻全场。</p>
+                        <button class="btn open-modal" data-guide="movement">查看攻略 →</button>
+                    </div>
+                </article>
+                <!-- 卡片2 -->
+                <article class="guide-card" data-keywords="地图 捷径 隐藏 路线 音速冲刺 蜂巢迷宫">
+                    <div class="card-img">
+                        🗺️
+                        <div class="card-tags">
+                            <span class="tag">新手</span>
+                        </div>
+                        <div class="badge-new">NEW</div>
+                    </div>
+                    <div class="card-content">
+                        <h3>全地图捷径点位大全</h3>
+                        <p>“音速冲刺”、“蜂巢迷宫”隐藏路线一网打尽。</p>
+                        <button class="btn open-modal" data-guide="maps">立即探索 →</button>
+                    </div>
+                </article>
+                <!-- 卡片3 -->
+                <article class="guide-card" data-keywords="工坊 自制 地图 跑酷 解谜 教学">
+                    <div class="card-img">
+                        🎨
+                    </div>
+                    <div class="card-content">
+                        <h3>蛋仔工坊：自制神图教学</h3>
+                        <p>从零搭建跑酷、解谜地图，发布让全服挑战。</p>
+                        <button class="btn open-modal" data-guide="workshop">开始创作 →</button>
+                    </div>
+                </article>
+                <!-- 卡片4 -->
+                <article class="guide-card" data-keywords="道具 时机 反制 弹簧绳 烟雾弹 地雷">
+                    <div class="card-img">
+                        ⚡
+                        <div class="card-tags">
+                            <span class="tag advance">进阶</span>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>道具使用时机与反制技巧</h3>
+                        <p>弹簧绳、烟雾弹、地雷…高手使用时机揭秘。</p>
+                        <button class="btn open-modal" data-guide="items">学习技巧 →</button>
+                    </div>
+                </article>
+                <!-- 卡片5 -->
+                <article class="guide-card" data-keywords="组队 配合 双人 四人 开黑 报点">
+                    <div class="card-img">
+                        👥
+                    </div>
+                    <div class="card-content">
+                        <h3>双人/四人组队配合指南</h3>
+                        <p>分工明确，报点高效，开黑胜率翻倍。</p>
+                        <button class="btn open-modal" data-guide="team">查看战术 →</button>
+                    </div>
+                </article>
+                <!-- 卡片6 -->
+                <article class="guide-card" data-keywords="福利 活动 皮肤 瓶盖 白嫖 兑换">
+                    <div class="card-img">
+                        🎁
+                        <div class="card-tags">
+                            <span class="tag hot">福利</span>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>最新活动 & 福利领取入口</h3>
+                        <p>限时皮肤、瓶盖兑换，不再错过白嫖机会。</p>
+                        <button class="btn open-modal" data-guide="events">去领福利 →</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 分享社区 -->
+        <section class="share-section">
+            <h2>📢 分享你的独家攻略</h2>
+            <p style="margin-bottom: 1rem; color: #6B5B4F;">投稿你的精彩操作或地图创意，被选中将展示在首页并获得蛋仔周边奖励！</p>
+            <div class="social-buttons">
+                <a href="#" class="social-btn" id="submitBtn">📝 立即投稿</a>
+                <a href="#" class="social-btn">💬 加入讨论群</a>
+                <a href="#" class="social-btn" style="background:#FF6B81; color:white;">📺 B站教学</a>
+                <a href="#" class="social-btn">🌟 微博超话</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- 攻略详情弹窗（默认隐藏） -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent">
+            <button class="modal-close" id="closeModal">✕</button>
+            <div id="modalBody">
+                <!-- 动态插入攻略详细内容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动端底部导航 -->
+    <nav class="mobile-bottom-nav">
+        <a href="#" class="active"><span>🏠</span> 首页</a>
+        <a href="#"><span>🔍</span> 分类</a>
+        <a href="#" id="mobileSubmit"><span>📝</span> 投稿</a>
+        <a href="#"><span>👤</span> 我的</a>
+    </nav>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>🍳 <strong>蛋仔派对攻略分享站</strong> —— 玩家共创·快乐第一 <br>
+        <small>本站为玩家自制攻略站点，非网易官方。游戏内容版权归网易所有。</small><br>
+        <a href="#">关于我们</a> | <a href="#">友情链接</a> | <a href="#">百度一下</a></p>
+    </footer>
+
+    <script>
+        (function() {
+            // ========== 卡片入场动画（Intersection Observer） ==========
+            const cards = document.querySelectorAll('.guide-card');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            cards.forEach(card => observer.observe(card));
+
+            // ========== 搜索功能 ==========
+            const searchBtn = document.getElementById('searchBtn');
+            const searchInput = document.getElementById('searchInput');
+            
+            function filterCards() {
+                const keyword = searchInput.value.trim().toLowerCase();
+                cards.forEach(card => {
+                    const keywords = card.getAttribute('data-keywords') || '';
+                    const title = card.querySelector('h3')?.innerText.toLowerCase() || '';
+                    const desc = card.querySelector('p')?.innerText.toLowerCase() || '';
+                    // 如果关键词或标题或描述包含搜索词，则显示
+                    if (keyword === '' || 
+                        keywords.includes(keyword) || 
+                        title.includes(keyword) || 
+                        desc.includes(keyword)) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+
+            searchBtn.addEventListener('click', filterCards);
+            searchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') filterCards();
+            });
+
+            // ========== 攻略弹窗逻辑 ==========
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalBody = document.getElementById('modalBody');
+            const closeModal = document.getElementById('closeModal');
+
+            // 攻略数据对象（模拟后端内容）
+            const guideData = {
+                movement: {
+                    title: '【巅峰赛】必学的5个进阶身法',
+                    image: 'https://via.placeholder.com/600x300/FFD966/4A3728?text=身法演示示意图',
+                    content: `
+                        <p>在巅峰赛中，身法往往是决定胜负的关键。下面五个技巧能让你在决赛圈游刃有余：</p>
+                        <ol>
+                            <li><strong>落地飞扑</strong>：从高处落下时，在落地瞬间点击飞扑，可以取消硬直并快速移动。</li>
+                            <li><strong>滚蛋加速</strong>：在斜坡上使用滚蛋技能，速度会比平地更快，适合长距离转移。</li>
+                            <li><strong>连跳转向</strong>：跳跃后在空中再次点击跳跃并配合方向键，可以实现空中变向。</li>
+                            <li><strong>扑倒取消</strong>：飞扑命中障碍物前点击跳跃，可以立即停止飞扑并站立，避免撞墙眩晕。</li>
+                            <li><strong>边缘悬挂</strong>：靠近平台边缘时轻推摇杆，可以做出悬挂动作，躲避下方攻击。</li>
+                        </ol>
+                        <p>多加练习，你也能成为蛋仔岛的跑酷大神！</p>
+                    `
+                },
+                maps: {
+                    title: '全地图捷径点位大全',
+                    image: 'https://via.placeholder.com/600x300/FF9F43/white?text=音速冲刺捷径地图',
+                    content: `
+                        <p>我们整理了当前版本热门地图的隐藏路线：</p>
+                        <ul>
+                            <li><strong>音速冲刺</strong>：起点右转跳上箱子，可直接越过第一段旋转障碍。</li>
+                            <li><strong>蜂巢迷宫</strong>：在第三个分岔口选择最左侧通道，能避开大量蜜蜂。</li>
+                            <li><strong>翻滚楼梯</strong>：第二层楼梯中间直接跳向对面平台，节省5秒。</li>
+                        </ul>
+                        <p>熟练掌握这些捷径，轻松领先对手！</p>
+                    `
+                },
+                workshop: {
+                    title: '蛋仔工坊：自制神图教学',
+                    image: 'https://via.placeholder.com/600x300/FF6B81/white?text=工坊编辑器界面',
+                    content: `
+                        <p>工坊模式让每个玩家都能成为地图创作者。基本步骤：</p>
+                        <ol>
+                            <li>选择“创建”进入编辑模式。</li>
+                            <li>使用基础组件拼接地形，如平台、斜坡、圆柱。</li>
+                            <li>添加机关：移动板、旋转锤、消失方块。</li>
+                            <li>设置起点和终点，并测试地图完整性。</li>
+                            <li>发布到社区，让别人挑战你的作品！</li>
+                        </ol>
+                        <p>发挥想象力，下一个爆款地图可能出自你手！</p>
+                    `
+                },
+                items: {
+                    title: '道具使用时机与反制技巧',
+                    image: 'https://via.placeholder.com/600x300/4CAF50/white?text=道具图标集合',
+                    content: `
+                        <p>道具使用时机至关重要：</p>
+                        <ul>
+                            <li><strong>弹簧绳</strong>：在被敌人追击时，向墙体发射可快速拉开距离。</li>
+                            <li><strong>烟雾弹</strong>：决赛圈扔在脚下，干扰敌人视线同时为自己争取打药时间。</li>
+                            <li><strong>地雷</strong>：预判敌人路线，放在狭窄通道或道具箱旁边。</li>
+                        </ul>
+                        <p>当看到对手使用弹簧绳时，迅速向反方向跳跃可以避免被撞飞。</p>
+                    `
+                },
+                team: {
+                    title: '双人/四人组队配合指南',
+                    image: 'https://via.placeholder.com/600x300/FF9800/white?text=团队站位示意图',
+                    content: `
+                        <p>开黑沟通是胜利的基石：</p>
+                        <ul>
+                            <li>分工：一人负责探路，一人保护侧翼，其他人收集道具。</li>
+                            <li>报点：统一使用“前方有敌人”“左侧有机关”等简洁用语。</li>
+                            <li>救援：队友被击倒时，先扔烟雾弹再施救，避免成为靶子。</li>
+                        </ul>
+                        <p>配合默契的队伍，胜率能提升40%以上！</p>
+                    `
+                },
+                events: {
+                    title: '最新活动 & 福利领取入口',
+                    image: 'https://via.placeholder.com/600x300/FFD966/4A3728?text=蛋仔福利活动',
+                    content: `
+                        <p>本月限时活动：</p>
+                        <ul>
+                            <li>🔹 登录7天送“蜜桃蛋仔”皮肤</li>
+                            <li>🔹 周末三倍瓶盖，完成指定任务额外领取</li>
+                            <li>🔹 邀请好友回归，双方得彩虹币</li>
+                        </ul>
+                        <p>别忘了在游戏内活动中心及时兑换，错过只能等复刻啦！</p>
+                    `
+                }
+            };
+
+            // 打开弹窗
+            function openModal(guideId) {
+                const data = guideData[guideId];
+                if (!data) return;
+                modalBody.innerHTML = `
+                    <h2 style="color: var(--egg-pink); margin-bottom: 0.5rem;">${data.title}</h2>
+                    <img src="${data.image}" alt="${data.title}" style="max-width:100%; border-radius:15px;">
+                    <div style="margin-top: 1rem; line-height: 1.8;">
+                        ${data.content}
+                    </div>
+                `;
+                modalOverlay.classList.add('active');
+            }
+
+            // 关闭弹窗
+            function closeModalFunc() {
+                modalOverlay.classList.remove('active');
+            }
+
+            // 绑定卡片按钮事件
+            document.querySelectorAll('.open-modal').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const guideId = btn.getAttribute('data-guide');
+                    openModal(guideId);
+                });
+            });
+
+            closeModal.addEventListener('click', closeModalFunc);
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) closeModalFunc();
+            });
+
+            // 投稿按钮：简单提示（可替换为真实表单链接）
+            document.getElementById('submitBtn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('投稿功能即将上线！你可以先通过微博超话或讨论群分享内容。');
+            });
+            document.getElementById('mobileSubmit')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('投稿功能即将上线！');
+            });
+
+            // 移动端底部导航激活切换（简单演示）
+            document.querySelectorAll('.mobile-bottom-nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.mobile-bottom-nav a').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    // 实际项目中会跳转页面，这里仅做样式演示
+                });
+            });
+
+            // 初始化时显示所有卡片（针对已经可见的卡片不必等待observer）
+            cards.forEach(card => {
+                if (card.getBoundingClientRect().top < window.innerHeight) {
+                    card.classList.add('visible');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
